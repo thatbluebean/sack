@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+SACK_VERSION="0.1.0"
+
+SACK_SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+SACK_SELF_DIR="${SACK_SELF%/*}"
+# repo checkout first, installed layout second
+if [[ -f $SACK_SELF_DIR/lib/common.sh ]]; then
+  SACK_LIB="$SACK_SELF_DIR/lib"
+elif [[ -f $SACK_SELF_DIR/../lib/sack/common.sh ]]; then
+  SACK_LIB="$SACK_SELF_DIR/../lib/sack"
+else
+  echo "sack: can't find my lib directory (looked near $SACK_SELF)" >&2
+  exit 1
+fi
+
+# shellcheck source=lib/common.sh
+source "$SACK_LIB/common.sh"
+# shellcheck source=lib/store.sh
+source "$SACK_LIB/store.sh"
+# shellcheck source=lib/flavor.sh
+source "$SACK_LIB/flavor.sh"
+
+usage() {
+  cat <<EOF
+sack - a silly cut-and-paste sack for your terminal
+
+Usage: sack <command> [args]
+
+Commands:
+  add <file>...   Stuff files into the sack (cut, not copy). Globs welcome.
+  peek            Look at the top $SACK_PEEK_COUNT items in the sack
+  dump            Pour everything out into the current directory
+  rummage         Pull one random item out into the current directory
+  shake           Shuffle the sack, so a different $SACK_PEEK_COUNT items end up on top
+  weigh           Count what's in the sack
+
+Options:
+  -h, --help      Show this help
+  -v, --version   Show the version
+
+Environment:
+  SACK_CAPACITY   How many files make the sack burst (default $SACK_DEFAULT_CAPACITY)
+  SACK_DIR        Where the sack lives (default ~/.local/share/sack)
+  NO_COLOR        Set to turn colors off
+EOF
+}
+
+main() {
+  local cmd=${1:-help}
+  shift || true
+
+  case $cmd in
+    add | peek | dump | rummage | shake | weigh)
+      # shellcheck source=/dev/null
+      source "$SACK_LIB/commands/$cmd.sh"
+      "cmd_$cmd" "$@"
+      ;;
+    -h | --help | help)
+      usage
+      ;;
+    -v | --version | version)
+      echo "sack $SACK_VERSION"
+      ;;
+    *)
+      msg_err "unknown command '$cmd'"
+      usage >&2
+      return 2
+      ;;
+  esac
+}
+
+main "$@"
+exit $?

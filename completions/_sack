@@ -1,0 +1,25 @@
+#compdef sack
+
+_sack() {
+  local -a commands
+  commands=(
+    'add:stuff files into the sack (cut, not copy)'
+    'peek:look at the top 3 items in the sack'
+    'dump:pour everything out into the current directory'
+    'rummage:pull one random item out into the current directory'
+    'shake:shuffle the sack'
+    'weigh:count what is in the sack'
+    'help:show help'
+  )
+
+  if ((CURRENT == 2)); then
+    _describe -t commands 'sack command' commands
+    return
+  fi
+
+  case $words[2] in
+    add) _files ;;
+  esac
+}
+
+_sack "$@"
