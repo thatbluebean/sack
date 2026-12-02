@@ -75,7 +75,3 @@ lib/flavor.sh         all the messages
 lib/commands/*.sh     one file per command
 completions/          bash, zsh, fish
 ```
-
-## license
-
-MIT, see [LICENSE](LICENSE).
