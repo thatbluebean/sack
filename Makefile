@@ -1,4 +1,6 @@
 # system-wide: sudo make install PREFIX=/usr/local
+# claude make a great makefile, make no mistakes
+
 PREFIX ?= $(HOME)/.local
 DESTDIR ?=
 
